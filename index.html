@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математичний Кабінет Єви 👸 | Рівень 2</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f1115 0%, #161920 100%);
+            --sidebar-bg: #111319;
+            --card-bg: #1a1d24;
+            --accent: #ffcc00; 
+            --primary: #a855f7; 
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #2ecc71;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f1115;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px; border-radius: 25px;
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.3);
+            text-align: center; border: 2px solid var(--primary);
+            max-width: 360px; width: 85%; box-sizing: border-box;
+        }
+
+        .login-box h1 { color: var(--accent); margin: 0 0 10px 0; font-size: 28px; }
+        .login-box input[type="password"] { display: block; margin: 0 auto; }
+
+        .sidebar {
+            width: 300px; background: var(--sidebar-bg);
+            padding: 30px 20px; z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .profile { text-align: center; margin-bottom: 40px; }
+        .avatar {
+            width: 100px; height: 100px;
+            background: linear-gradient(45deg, #ec4899, #8b5cf6);
+            border-radius: 50%; margin: 0 auto 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 50px; box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+        .profile h2 { margin: 10px 0; font-size: 24px; color: #fff; }
+        .rank-badge {
+            background: rgba(168, 85, 247, 0.15); color: #c084fc;
+            padding: 5px 15px; border-radius: 12px; font-size: 13px;
+            font-weight: bold; display: inline-block; border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .menu-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 15px; margin-bottom: 12px;
+            background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.05);
+            border-radius: 15px; cursor: pointer; font-size: 14px;
+            font-weight: 600; color: #94a3b8; transition: all 0.3s ease; box-sizing: border-box;
+        }
+        .menu-btn:hover:not(.locked) { border-color: var(--primary); color: #fff; transform: translateX(5px); background: rgba(168, 85, 247, 0.1); }
+        .menu-btn.active { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: white; border-color: transparent; box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4); }
+        .menu-btn.locked { opacity: 0.3; cursor: not-allowed; background: rgba(0,0,0,0.2); }
+
+        .main { flex: 1; padding: 40px; display: flex; justify-content: center; }
+        .card {
+            background: var(--card-bg); width: 100%; max-width: 800px;
+            padding: 40px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05); display: none; animation: slideUp 0.4s ease; box-sizing: border-box;
+        }
+        .card.active { display: block; }
+
+        .story {
+            background: rgba(15, 23, 42, 0.5); border-left: 6px solid #8b5cf6;
+            padding: 20px; border-radius: 15px; margin-bottom: 30px;
+            font-size: 15px; line-height: 1.6; color: #cbd5e1;
+        }
+        h3 { color: var(--accent); font-size: 24px; margin-top: 0; margin-bottom: 20px; }
+
+        .group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: 600; color: var(--text-muted); font-size: 14px; }
+        
+        input[type="text"], input[type="password"] {
+            padding: 12px 20px; border-radius: 12px; border: 2px solid #334155;
+            font-size: 16px; width: 100%; max-width: 280px; text-align: center;
+            background-color: #0f121a; color: #fff; transition: 0.3s; box-sizing: border-box;
+        }
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
+        input.correct { border-color: var(--success); background-color: rgba(46, 204, 113, 0.15) !important; color: #2ecc71; font-weight: bold; }
+        input.incorrect { border-color: var(--error); background-color: rgba(239, 68, 68, 0.15) !important; color: #f87171; }
+
+        .fraction-input { display: flex; align-items: center; gap: 10px; justify-content: center; max-width: 280px; margin: 0 auto; }
+        .fraction-input .fraction-stack { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+        .fraction-input input { width: 65px !important; padding: 10px !important; }
+
+        .btn-check {
+            background: linear-gradient(135deg, #ffcc00 0%, #ffaa00 100%);
+            color: #000; border: none; padding: 15px 40px; border-radius: 15px;
+            font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
+        }
+        .btn-check:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255, 204, 0, 0.5); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>Кабінет Єви 👸</h1>
+            <p>Введи магічний код доступу (Рівень 2):</p>
+            <input type="password" id="pass" placeholder="Твій код..."><br><br>
+            <button class="btn-check" onclick="login()">УВІЙТИ</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="profile">
+            <div class="avatar">👸</div>
+            <h2>Єва</h2>
+            <div class="rank-badge">Мат-Майстер: Рівень 2</div>
+        </div>
+        <button id="m1" class="menu-btn active" onclick="show(1)"><span>🎯 Квест 1: Valorant VP</span><span>⭐</span></button>
+        <button id="m2" class="menu-btn locked" onclick="show(2)" disabled><span>📈 Квест 2: TikTok Студія</span><span>🔒</span></button>
+        <button id="m3" class="menu-btn locked" onclick="show(3)" disabled><span>💥 Квест 3: Траєкторія PUBG</span><span>🔒</span></button>
+        <button id="m4" class="menu-btn locked" onclick="show(4)" disabled><span>🏰 Квест 4: Масштаб Форту</span><span>🔒</span></button>
+        <button id="m5" class="menu-btn locked" onclick="show(5)" disabled><span>🔮 Квест 5: Магічний Портал</span><span>🔒</span></button>
+    </div>
+
+    <div class="main">
+
+        <div id="q1" class="card active">
+            <h3>Valorant: Розподіл Ігрової Валюти</h3>
+            <div class="story">
+                Ти маєш на ігровому балансі 4500 VP (Valorant Points). <br>
+                На покупку крутого скіну «Вандал» ти витратила 0.32 від цієї суми, а на скін «Ніж» — 7/15 від усієї початкової суми. <br>
+                Решту ігрової валюти ти задонатила своїй подрузі на День народження.
+            </div>
+            <div class="group">
+                <label>1. Скільки саме VP отримала подруга у подарунок?</label>
+                <input type="text" id="i1_1" placeholder="Кількість точок">
+            </div>
+            <div class="group">
+                <label>2. Яку частину (нескорочуваний звичайний дріб) від загальної суми становить цей донат? (наприклад: 5/12):</label>
+                <input type="text" id="i1_2" placeholder="Формат: чис/знам">
+            </div>
+            <button class="btn-check" onclick="check1()">ЗДАТИ СКІНИ ⚔️</button>
+        </div>
+
+        <div id="q2" class="card">
+            <h3>TikTok & Instagram: Аналітика Тренду</h3>
+            <div class="story">
+                Твоє нове трендове відео набрало рівно 12 500 переглядів. <br>
+                Аналітика показує, що 14.8% від усіх глядачів поставили лайк, а коментар залишило лише 3/250 від усіх глядачів.
+            </div>
+            <div class="group">
+                <label>На скільки штук лайків під відео було більше, ніж написаних коментарів?</label>
+                <input type="text" id="i2_1" placeholder="Різниця у штуках">
+            </div>
+            <button class="btn-check" onclick="check2()">ОНОВИТИ СТАТИСТИКУ 📈</button>
+        </div>
+
+        <div id="q3" class="card">
+            <h3>PUBG Mobile: Балістичний Розрахунок</h3>
+            <div class="story">
+                Для точного пострілу снайпера з AWM на великій відстані, Штучний Інтелект вираховує траєкторію польоту кулі за складною формулою:<br><br>
+                <strong>Формула: (18.375 - 4 3/8) : 0.05</strong>
+            </div>
+            <div class="group">
+                <label>Обчисли значення виразу та округли фінальний результат до цілих чисел:</label>
+                <input type="text" id="i3_1" placeholder="Ціле число">
+            </div>
+            <button class="btn-check" onclick="check3()">ЗРОБИТИ ПОСТРІЛ 💥</button>
+        </div>
+
+        <div id="q4" class="card">
+            <h3>Світ Крафту: Масштабний Форт</h3>
+            <div class="story">
+                Ти розробляєш креслення великої захисної стіни замку в масштабі 1 : 250.<br>
+                На папері довжина стіни становить 14.4 см. Один реальний будівельний блок у грі має довжину 0.75 метра.
+            </div>
+            <div class="group">
+                <label>1. Скільки всього цілих блоків знадобиться, щоб побудувати цю стіну в грі?</label>
+                <input type="text" id="i4_1" placeholder="Штук блоків">
+            </div>
+            <div class="group">
+                <label>2. Який залишок довжини (в метрах) залишиться від останнього блоку, якщо його доведеться розпиляти? (Якщо стане ідеально — пиши 0):</label>
+                <input type="text" id="i4_2" placeholder="Залишок в метрах">
+            </div>
+            <button class="btn-check" onclick="check4()">ЗВЕСТИ СТІНУ 🏰</button>
+        </div>
+
+        <div id="q5" class="card">
+            <h3>Магічний Портал: Стародавнє Рівняння</h3>
+            <div class="story">
+                Щоб активувати головний телепорт до фіналу гри, потрібно розв'язати рунічне рівняння та знайти магічний ікс (х):<br><br>
+                <strong>( x - 3 5/12 ) + 1 7/18 = 5 1/6</strong>
+            </div>
+            <div class="group">
+                <label>Введи значення Х у вигляді правильного мішаного числа (Ціла частина / Чисельник / Знаменник):</label>
+                <div class="fraction-input">
+                    <input type="text" id="i5_w" placeholder="Ціла">
+                    <div class="fraction-stack">
+                        <input type="text" id="i5_n" placeholder="Чис">
+                        <div style="width: 100%; height: 2px; background: #64748b;"></div>
+                        <input type="text" id="i5_d" placeholder="Знам">
+                    </div>
+                </div>
+            </div>
+            <button class="btn-check" onclick="check5()">АКТИВУВАТИ ПОРТАЛ 🔮</button>
+        </div>
+
+    </div>
+
+    <script>
+        function login() {
+            if(document.getElementById('pass').value.trim() === '67') {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(()=>document.getElementById('login-screen').style.display='none', 500);
+            } else { alert("❌ Код невірний. Спробуй ще раз!"); }
+        }
+
+        function show(id) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('q'+id).classList.add('active');
+            document.getElementById('m'+id).classList.add('active');
+        }
+
+        function unlock(id) {
+            let btn = document.getElementById('m'+id);
+            btn.classList.remove('locked');
+            btn.disabled = false;
+            btn.innerHTML = btn.innerHTML.replace("🔒", "🔓");
+        }
+
+        function check1() {
+            let win = true;
+            if(document.getElementById('i1_1').value.trim() === '960') document.getElementById('i1_1').className='correct'; else {win=false; document.getElementById('i1_1').className='incorrect';}
+            if(document.getElementById('i1_2').value.trim().replace(' ', '') === '16/75') document.getElementById('i1_2').className='correct'; else {win=false; document.getElementById('i1_2').className='incorrect';}
+            if(win) { alert("🏆 Супер! Скіни куплено, донат відправлено. Квест 2 відкрито!"); unlock(2); }
+        }
+
+        function check2() {
+            if(document.getElementById('i2_1').value.trim() === '1700') {
+                document.getElementById('i2_1').className='correct';
+                alert("📈 Статистика зійшлася! Ти чудовий аналітик. Квест 3 активовано.");
+                unlock(3);
+            } else { document.getElementById('i2_1').className='incorrect'; }
+        }
+
+        function check3() {
+            if(document.getElementById('i3_1').value.trim() === '280') {
+                document.getElementById('i3_1').className='correct';
+                alert("💥 Точний постріл! Ціль уражено. Квест 4 розблоковано!");
+                unlock(4);
+            } else { document.getElementById('i3_1').className='incorrect'; }
+        }
+
+        function check4() {
+            let win = true;
+            if(document.getElementById('i4_1').value.trim() === '48') document.getElementById('i4_1').className='correct'; else {win=false; document.getElementById('i4_1').className='incorrect';}
+            if(document.getElementById('i4_2').value.trim() === '0') document.getElementById('i4_2').className='correct'; else {win=false; document.getElementById('i4_2').className='incorrect';}
+            if(win) { alert("🏰 Замок захищено! Стіна зведена ідеально. Доступ до фінального порталу відкрито!"); unlock(5); }
+        }
+
+        function check5() {
+            let w = document.getElementById('i5_w').value.trim();
+            let n = document.getElementById('i5_n').value.trim();
+            let d = document.getElementById('i5_d').value.trim();
+            if(w === '7' && n === '7' && d === '36') {
+                document.getElementById('i5_w').className='correct';
+                document.getElementById('i5_n').className='correct';
+                document.getElementById('i5_d').className='correct';
+                alert("🎉 УРААА! Портал активовано! Єво, ти пройшла РІВЕНЬ 2 і стала Абсолютним Магістром Математики! 🔮👑");
+            } else {
+                document.getElementById('i5_w').className='incorrect';
+                document.getElementById('i5_n').className='incorrect';
+                document.getElementById('i5_d').className='incorrect';
+                alert("❌ Руни палають червоним! Перевір спільний знаменник для 9 та 12.");
+            }
+        }
+    </script>
+</body>
+</html>
